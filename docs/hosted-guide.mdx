@@ -1,0 +1,114 @@
+---
+title: "ZuvoSign integration"
+description: "Integrate with the ZuvoSign tools using LangChain Python."
+---
+
+This guide gives a quick overview for getting started with the ZuvoSign [tools](/oss/langchain/tools). ZuvoSign is an
+e-signature service: the tools make a request for signature from a PDF, send it only after a person approves it,
+show where it stands, download the signed PDF and check the signatures in a signed PDF.
+
+## Overview
+
+### Details
+
+| Class | Package | Serializable | JS support | Downloads | Version |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| [ZuvoSignToolkit](https://github.com/zuvosign/langchain-zuvosign#readme) | [langchain-zuvosign](https://pypi.org/project/langchain-zuvosign/) | ❌ | ❌ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain-zuvosign?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-zuvosign?style=flat-square&label=%20) |
+
+### Features
+
+- `zuvosign_create_draft`: a draft from a PDF, with a signature box and a date for each signer. Nobody is emailed.
+- `zuvosign_send_draft`: sends a draft made in the same conversation, only when your approval step returns `True`.
+- `zuvosign_status`, `zuvosign_download`, `zuvosign_verify_pdf`.
+
+---
+
+## Setup
+
+You need a ZuvoSign account and an API key (Developers on zuvosign.com). A test key starts with `zs_test_` and never
+emails anyone.
+
+### Credentials
+
+```python Set API key icon="key"
+import getpass
+import os
+
+if "ZUVOSIGN_API_KEY" not in os.environ:
+    os.environ["ZUVOSIGN_API_KEY"] = getpass.getpass("Enter your ZuvoSign API key: ")
+```
+
+### Installation
+
+<CodeGroup>
+    ```python pip
+    pip install -U langchain-zuvosign
+    ```
+    ```python uv
+    uv add langchain-zuvosign
+    ```
+</CodeGroup>
+
+---
+
+## Instantiation
+
+```python Initialize toolkit icon="robot"
+from langchain_zuvosign import ZuvoSignToolkit, ask_in_terminal
+
+toolkit = ZuvoSignToolkit(files_dir="contracts", approve=ask_in_terminal)
+tools = toolkit.get_tools()
+```
+
+`files_dir` is the only folder the tools read PDFs from. `approve` is called with the draft as ZuvoSign has it, just
+before sending; only `True` sends. Without `approve` there is no send tool.
+
+---
+
+## Invocation
+
+### Directly
+
+```python Call tool icon="rocket"
+create = next(t for t in tools if t.name == "zuvosign_create_draft")
+create.invoke({
+    "title": "Offer letter",
+    "signers": [{"name": "Lena Ortiz", "email": "lena.ortiz+sign@example.com"}],
+    "file_name": "offer-letter.pdf",
+})
+```
+
+### As a ToolCall
+
+```python ToolCall icon="briefcase"
+model_generated_tool_call = {
+    "args": {"envelope_id": "env_0123456789abcdef0123456789abcdef"},
+    "id": "1",
+    "name": "zuvosign_status",
+    "type": "tool_call",
+}
+status = next(t for t in tools if t.name == "zuvosign_status")
+status.invoke(model_generated_tool_call)
+```
+
+### Within an agent
+
+```python Agent with tool icon="robot"
+from langchain.agents import create_agent
+
+agent = create_agent(model="claude-sonnet-4-6", tools=tools)
+agent.invoke({"messages": [{"role": "user", "content": "Send offer-letter.pdf to Lena Ortiz (lena.ortiz+sign@example.com) for signature."}]})
+```
+
+---
+
+## Nothing is sent without a person's yes
+
+The send tool asks your approval step first, with a summary read again from ZuvoSign (title, signers, copies,
+message, files, test or live). Only drafts made by the same toolkit can be sent, and each draft is sent at most once.
+
+---
+
+## API reference
+
+https://github.com/zuvosign/langchain-zuvosign#readme and https://zuvosign.com/developers/docs
