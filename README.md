@@ -22,7 +22,7 @@ pip install langchain-zuvosign
 
 ## Your key
 
-Make a test key (it starts with `zs_test_`) under Developers on zuvosign.com. A test key never emails anyone.
+Make a test key (it starts with `zs_test_`) under Developers on zuvosign.com. A test key never emails anyone. Give the key the Download files permission too if you want to get the signed PDF.
 
 ```bash
 export ZUVOSIGN_API_KEY=zs_test_...
