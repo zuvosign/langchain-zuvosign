@@ -4,6 +4,9 @@ ZuvoSign tools for [LangChain](https://docs.langchain.com) agents. An agent can 
 PDF, send it **after a person approves it**, follow it, download the signed PDF and check the signatures in any signed
 PDF.
 
+ZuvoSign gives solo businesses and freelancers free unlimited eSign (fair use applies), and gives developers an eSignature
+API. Signers need no account.
+
 | Tool | What it does | Writes? |
 |---|---|---|
 | `zuvosign_create_draft` | Makes a draft from a PDF, with a signature box and a date for each signer at the bottom of the last page. Nobody is emailed. | a draft |
