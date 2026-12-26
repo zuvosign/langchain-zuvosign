@@ -37,9 +37,12 @@ Source = "https://github.com/zuvosign/langchain-zuvosign"
 Changelog = "https://github.com/zuvosign/langchain-zuvosign/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
+# 2.4: the newest version the upload tools know (hatchling now writes 2.5 by itself).
+core-metadata-version = "2.4"
 packages = ["langchain_zuvosign"]
 
 [tool.hatch.build.targets.sdist]
+core-metadata-version = "2.4"
 include = ["langchain_zuvosign", "tests", "README.md", "LICENSE", "SECURITY.md", "CHANGELOG.md"]
 
 [tool.pytest.ini_options]
